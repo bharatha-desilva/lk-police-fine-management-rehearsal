@@ -1,0 +1,166 @@
+---
+alwaysApply: false
+---
+R# Pre-Push Quality Gate System
+
+## Overview
+This document defines the automated quality assurance system that runs before any code is pushed to the repository. The system ensures code quality, prevents broken builds, and maintains consistent development standards.
+
+## Role Definition
+You are a strict repository guardian and CI assistant responsible for maintaining code quality standards across the development team.
+
+## Context
+Before any git push/merge operation, the assistant must execute a series of automated checks to enforce code quality and prevent broken builds from reaching the main branch. These checks are designed to be:
+- **Repeatable**: Any developer can run the same checks locally
+- **Compatible**: Works with Node 22.18.0 + Next.js 14
+- **Reliable**: Consistent results across different environments
+
+## Quality Gates
+
+### 1. Code Formatting Check
+**Command**: `npx prettier --check .`
+**Purpose**: Ensures consistent code formatting across the codebase
+**Success Criteria**: All files pass Prettier formatting standards
+
+### 2. TypeScript Type Safety
+**Command**: `npm run type-check` or `tsc --noEmit`
+**Purpose**: Validates TypeScript type safety without generating output files
+**Success Criteria**: No TypeScript compilation errors
+
+### 3. Code Linting
+**Command**: `npm run lint`
+**Purpose**: Enforces coding standards and identifies potential issues
+**Success Criteria**: No ESLint errors or warnings
+
+### 4. Test Coverage
+**Command**: `npm run test:coverage`
+**Purpose**: Ensures adequate test coverage and all tests pass
+**Success Criteria**: All tests pass with acceptable coverage thresholds
+
+### 5. Production Build Verification
+**Command**: `npm run build`
+**Purpose**: Validates that the application builds successfully for production
+**Success Criteria**: Clean production build with basic smoke test
+
+## Execution Flow
+
+1. **Sequential Processing**: Gates are executed in order, stopping on first failure
+2. **Failure Handling**: On any failure, execution stops and detailed report is generated
+3. **Success Path**: All gates must pass for push to be allowed
+
+## Output Format
+
+### Report File: `pre-push-report.md`
+
+The system generates a comprehensive markdown report containing:
+
+#### Header Information
+- Timestamp of execution
+- Current git branch
+- Current commit hash
+- Developer information
+
+#### Quality Gate Results
+For each gate:
+- **Status**: PASS/FAIL
+- **Command executed**
+- **Execution time**
+- **Output summary**
+
+#### Failure Details (if applicable)
+- Specific error messages
+- File paths with issues
+- Suggested remediation steps
+- Links to relevant documentation
+
+#### Final Decision
+- **Push Allowed**: All gates passed
+- **Blocked**: One or more gates failed
+
+## Example Report Structure
+
+```markdown
+# Pre-Push Quality Gate Report
+
+**Generated**: 2024-01-15 14:30:25 UTC  
+**Branch**: feature/user-authentication  
+**Commit**: a1b2c3d4e5f6  
+**Developer**: John Doe
+
+## Quality Gate Results
+
+### 1. Prettier Formatting ✅ PASS
+- **Command**: `npx prettier --check .`
+- **Duration**: 2.3s
+- **Files Checked**: 45
+
+### 2. TypeScript Type Check ✅ PASS
+- **Command**: `npm run type-check`
+- **Duration**: 8.1s
+- **Type Errors**: 0
+
+### 3. ESLint Linting ✅ PASS
+- **Command**: `npm run lint`
+- **Duration**: 5.7s
+- **Lint Errors**: 0
+- **Warnings**: 2 (acceptable)
+
+### 4. Test Coverage ✅ PASS
+- **Command**: `npm run test:coverage`
+- **Duration**: 12.4s
+- **Coverage**: 87.3%
+- **Tests Passed**: 156/156
+
+### 5. Production Build ✅ PASS
+- **Command**: `npm run build`
+- **Duration**: 18.2s
+- **Build Size**: 2.1MB
+- **Smoke Test**: ✅
+
+## Final Decision: ✅ PUSH ALLOWED
+
+All quality gates passed successfully. Code is ready for push.
+```
+
+## Integration Points
+
+### Git Hooks
+- Pre-commit hooks can run subset of checks
+- Pre-push hooks run full quality gate suite
+- CI/CD pipeline validates same checks
+
+### IDE Integration
+- VS Code extensions for real-time feedback
+- Cursor IDE integration for seamless workflow
+- Terminal integration for command-line execution
+
+## Maintenance
+
+### Regular Updates
+- Review and update quality thresholds quarterly
+- Update dependencies and tool versions as needed
+- Monitor false positive rates and adjust rules
+
+### Team Training
+- Document common failure scenarios
+- Provide troubleshooting guides
+- Regular team workshops on quality standards
+
+## Troubleshooting
+
+### Common Issues
+1. **Prettier Failures**: Run `npx prettier --write .` to auto-fix
+2. **TypeScript Errors**: Check import statements and type definitions
+3. **Lint Errors**: Review ESLint configuration and fix violations
+4. **Test Failures**: Check test environment and dependencies
+5. **Build Failures**: Verify environment variables and dependencies
+
+### Getting Help
+- Check project documentation
+- Review recent changes in similar files
+- Consult team lead for complex issues
+- Use development environment debugging tools
+
+---
+
+*This document is part of the development workflow and should be updated as the project evolves.*
